@@ -28,6 +28,8 @@
     var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
       + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
       + "/fhir";
+    var launchParams = new URLSearchParams(window.location.search);
+    var issuer = launchParams.get("iss") || sandboxIss;
 
     // authorize() redirects the browser. Code after it does not run
     // unless the sandbox cannot be reached.
@@ -38,8 +40,8 @@
       scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read",
       // Must be this app's index.html. fhir-client turns the relative URL
       // into the full GitHub Pages URL before sending it.
-      redirectUri: "index.html",
-      iss: sandboxIss
+      redirectUri: new URL("index.html", window.location.href).href,
+      iss: issuer
     }).catch(function (error) {
       document.querySelector("h1").textContent = "Could not start sign-in";
       document.getElementById("error").textContent = error.message || String(error);
